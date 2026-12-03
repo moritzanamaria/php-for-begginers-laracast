@@ -1,0 +1,35 @@
+1. Jedna ulazna točka (single point of entry)
+- Do sada je svaki URL vodio ravno na svoju datoteku (npr. /contact.php).
+- Sada sve zahtjeve prima index.php, a on odlučuje koji controller učitati.
+- Controlleri se premještaju u zasebnu mapu controllers/ (index.php, about.php, contact.php).
+
+2. Problem dvostrukog require
+- Ako index.php učita functions.php, a controller ga učita još jednom, dobiješ grešku "Cannot redeclare dd()".
+- Rješenje: functions.php se učitava samo jednom, u index.php, i briše se iz svih controllera.
+
+3. Navigacija bez .php
+- Linkovi se mijenjaju iz /about.php u /about.
+
+4. Uklanjanje query stringa
+- $_SERVER['REQUEST_URI'] sadrži i query string (npr. /contact?name=Ana), pa usporedba s /contact ne uspije.
+- parse_url() odvaja putanju od query stringa i vraća polje s ključevima path i query:
+  $uri = parse_url($_SERVER['REQUEST_URI'])['path'];
+
+5. Rute kao asocijativno polje (lookup table)
+- Umjesto niza if/elseif naredbi koristi se mapa URI -> controller.
+- array_key_exists($uri, $routes) provjerava postoji li ruta za taj URI.
+
+6. Obrada 404 grešaka
+- Bez obrade, nepostojeća stranica prikazuje samo prazan bijeli ekran ("white screen of death").
+- http_response_code(404) postavlja ispravan statusni kod, koji se vidi u DevTools -> Network.
+- Stvara se views/404.php s porukom "Sorry, page not found" i linkom na početnu, bez bannera jer on traži varijablu $heading.
+- Statusni kodovi: 404 (stranica ne postoji), 500 (greška na serveru), 403, 422.
+
+7. Refaktoriranje u funkcije
+- abort($code = 404) je funkcija sa zadanom vrijednošću parametra.
+- routeToController($uri, $routes) prima varijable kao argumente jer funkcija ne vidi varijable izvan svog scopea.
+
+8. Izdvajanje u router.php
+- Sav kod za routing seli se u zasebnu datoteku da index.php ne postane "spaghetti code".
+
+Napomena: u pravom projektu abort() bi trebao provjeriti postoji li view za zadani kod (npr. 422.php) prije nego ga pokuša učitati.

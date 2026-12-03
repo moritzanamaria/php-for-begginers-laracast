@@ -1,0 +1,67 @@
+1. echo vs var_dump
+- echo očekuje string. Ako mu daš polje, dobiješ upozorenje "Array to string conversion".
+- Za polja i objekte koristi se var_dump(), koji prikazuje tip, broj elemenata i vrijednosti.
+
+2. Superglobali
+- To su varijable dostupne u svakoj datoteci i skripti.
+- Služe za podatke o GET i POST zahtjevima i o serveru.
+- $_SERVER sadrži informacije o serveru i trenutnom zahtjevu.
+
+3. Ljepši ispis s <pre>
+- Ako ispis omotaš u <pre> tagove, formatiranje ostaje čitljivo:
+  echo '<pre>';
+  var_dump($_SERVER);
+  echo '</pre>';
+
+4. die()
+- Prekida izvršavanje skripte, pa se ništa nakon nje ne izvrši.
+- Često se koristi odmah nakon ispisa varijable.
+
+5. Funkcija dd() (dump and die)
+- Ovo stalno ponavljaš, pa je bolje to omotati u funkciju:
+  function dd($value) {
+      echo '<pre>';
+      var_dump($value);
+      echo '</pre>';
+      die();
+  }
+- Primjer: dd($_SERVER); ili dd($heading);
+
+6. REQUEST_URI
+- $_SERVER['REQUEST_URI'] je sve što dolazi nakon imena domene.
+- "/" je početna stranica, "/about.php" je stranica About.
+- Pomoću njega se vidi na kojoj si stranici.
+
+7. Uvjetno stiliziranje navigacije
+- Problem: klasa "active" bila je hardkodirana, pa je uvijek bio označen About.
+- Rješenje: klase za aktivni link dodaju se samo ako je URI jednak putanji tog linka.
+- Verzija s if/else radi, ali je nepregledna.
+
+8. Ternarni operator
+- To je kraći zapis za if/else:
+  uvjet ? 'ako je istina' : 'ako nije';
+- Ova dva zapisa rade isto:
+  if ($a) { echo 'x'; } else { echo 'y'; }
+  echo $a ? 'x' : 'y';
+- U HTML-u se umjesto echo može koristiti kratki tag <?= ?>, a točka-zarez nije obavezna:
+  <?= $_SERVER['REQUEST_URI'] === '/' ? 'bg-gray-900 text-white' : 'text-gray-300' ?>
+
+9. Pomoćna funkcija urlIs()
+- Vraća boolean (true/false):
+  function urlIs($value) {
+      return $_SERVER['REQUEST_URI'] === $value;
+  }
+- Upotreba u navigaciji:
+  <?= urlIs('/') ? 'bg-gray-900 text-white' : 'text-gray-300' ?>
+  <?= urlIs('/about.php') ? 'bg-gray-900 text-white' : 'text-gray-300' ?>
+- Ovo je mali korak naprijed, a velik dio programiranja sastoji se upravo od takvih malih poboljšanja.
+
+10. Izdvajanje funkcija u functions.php
+- Problem: funkcija je bila definirana samo u index.php, pa na drugim stranicama nije radila.
+- Kopiranje funkcija u svaku datoteku je loša praksa.
+- Rješenje: sve funkcije idu u jednu datoteku, functions.php.
+- Na vrhu svake stranice se dodaje:
+  require 'functions.php';
+- Ponavljanje tog require u svakoj datoteci rješava se kasnije, uvođenjem routera.
+
+Napomena: točne Tailwind klase uzmi iz svog nav partiala. Ove su samo primjer standardnog Tailwind navbara.
